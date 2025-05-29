@@ -1,26 +1,193 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 89.8%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* React Flow custom styles */
+.react-flow__node {
+  font-family: inherit;
+  cursor: pointer !important;
+}
+
+.react-flow__node:hover {
+  cursor: pointer !important;
+}
+
+.react-flow__pane {
+  cursor: default !important;
+}
+
+/* Smooth bezier edge styling */
+.react-flow__edge-path {
+  stroke: #6b7280;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Enhanced edge hover effects */
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: #9ca3af;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px rgba(156, 163, 175, 0.4));
+}
+
+/* Selected edge styling with smooth curves */
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #3b82f6;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.5));
+}
+
+/* Connection line styling - smoother real-time drawing */
+.react-flow__connectionline {
+  stroke: #6b7280;
+  stroke-width: 2;
+  stroke-dasharray: 8, 4;
+  animation: dash 1.5s ease-in-out infinite;
+  stroke-linecap: round;
+}
+
+.react-flow__connectionline-path {
+  stroke: #6b7280;
+  stroke-width: 2;
+  fill: none;
+  stroke-dasharray: 8, 4;
+  animation: dash 1.5s ease-in-out infinite;
+  stroke-linecap: round;
+}
+
+@keyframes dash {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dashoffset: -12;
+  }
+  100% {
+    stroke-dashoffset: -24;
+  }
+}
+
+/* Ensure proper cursor behavior */
+.react-flow__node-default {
+  cursor: pointer !important;
+}
+
+.react-flow__handle-connecting {
+  cursor: crosshair !important;
+}
+
+/* Connection line animation for better visual feedback */
+.react-flow__connectionline-path {
+  stroke: #6b7280;
+  stroke-width: 2;
+  fill: none;
+  stroke-dasharray: 5, 5;
+  animation: dash 1s linear infinite;
+}
+
+/* Ensure edges connect to the exact border */
+.react-flow__edge {
+  pointer-events: stroke;
+}
+
+.react-flow__edge-path {
+  stroke: #6b7280;
+  stroke-width: 2;
+  fill: none;
+}
+
+/* Plus icon styling */
+.react-flow__handle .lucide-plus {
+  pointer-events: none;
+  z-index: 10;
+  color: #d1d5db;
+}
+
+/* Handle visibility animation */
+.react-flow__handle {
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Show handles on node hover */
+.react-flow__node:hover .react-flow__handle {
+  opacity: 1;
+}
+
+/* Prevent node dragging when interacting with handles */
+.react-flow__handle {
+  pointer-events: auto;
+}
+
+/* Ensure handle events take precedence */
+.react-flow__handle:active {
+  z-index: 1000;
 }
