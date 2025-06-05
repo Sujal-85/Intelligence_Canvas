@@ -5,7 +5,6 @@ import { WorkflowCanvas } from "@/components/workflow-canvas"
 import { Sidebar } from "@/components/sidebar"
 import { ReactFlowProvider } from "reactflow"
 import "reactflow/dist/style.css"
-
 export default function Home() {
   // Use a ref to store the addNode function from WorkflowCanvas
   const addNodeRef = useRef<((nodeType: string) => void) | null>(null)
@@ -23,7 +22,7 @@ export default function Home() {
   }
 
   return (
-    <div className="h-screen w-full bg-gray-900 flex">
+    <div className="h-screen w-full bg-black flex">
       <ReactFlowProvider>
         <Sidebar onAddNode={handleAddNode} />
         <WorkflowCanvas onRegisterAddNode={registerAddNodeFn} />
