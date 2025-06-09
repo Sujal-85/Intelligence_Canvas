@@ -38,9 +38,12 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
   const [editDescription, setEditDescription] = useState(data.description || "");
   const [examplePrompt, setExamplePrompt] = useState(data.prompt || "A descriptive piece about a secret garden party");
   const [submittedPrompt, setSubmittedPrompt] = useState<string | null>(data.prompt || null);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 });
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const nodeRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const { setNodes, getNodes, setEdges, getEdges } = useReactFlow();
 
   const Icon = iconMap[type as keyof typeof iconMap] || Type;
@@ -75,6 +78,19 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
   }, [isEditing]);
 
   useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener("click", handleClickOutside);
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (hoverTimeoutRef.current) {
         clearTimeout(hoverTimeoutRef.current);
@@ -93,6 +109,20 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
     }
   };
 
+  const handleContextMenu = (event: React.MouseEvent) => {
+    if (type === "image" || type === "text") {
+      event.preventDefault();
+      const rect = nodeRef.current?.getBoundingClientRect();
+      if (rect) {
+        setDropdownPosition({
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        });
+      }
+      setShowDropdown(true);
+    }
+  };
+
   const handleCopy = () => {
     const nodes = getNodes();
     const currentNode = nodes.find((node) => node.id === id);
@@ -107,6 +137,7 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
       };
       setNodes([...nodes, newNode]);
     }
+    setShowDropdown(false);
   };
 
   const handleDownload = () => {
@@ -118,10 +149,12 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
     link.download = `node-${id}.json`;
     link.click();
     URL.revokeObjectURL(url);
+    setShowDropdown(false);
   };
 
   const handleEdit = () => {
     setIsEditing(true);
+    setShowDropdown(false);
   };
 
   const handleSaveEdit = () => {
@@ -143,14 +176,17 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
 
   const handleDelete = () => {
     setNodes((nodes) => nodes.filter((node) => node.id !== id));
+    setShowDropdown(false);
   };
 
   const handleLink = () => {
     alert("Link functionality not implemented yet.");
+    setShowDropdown(false);
   };
 
   const handleMore = () => {
     alert("More options not implemented yet.");
+    setShowDropdown(false);
   };
 
   const handleWriteText = () => {
@@ -212,6 +248,34 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
     );
   };
 
+  const handleCreateStyle = () => {
+    alert("Create a Style functionality not implemented yet.");
+    setShowDropdown(false);
+  };
+
+  const handlePaste = () => {
+    alert("Paste functionality not implemented yet.");
+    setShowDropdown(false);
+  };
+
+  const handleDuplicate = () => {
+    handleCopy(); // Duplicate uses the same logic as Copy
+  };
+
+  const handleRename = () => {
+    handleEdit(); // Rename uses the same logic as Edit
+  };
+
+  const handleCopyToClipboard = () => {
+    navigator.clipboard.writeText(JSON.stringify({ id, type, data, position }));
+    setShowDropdown(false);
+  };
+
+  const handleSetAsThumbnail = () => {
+    alert("Set as Thumbnail functionality not implemented yet.");
+    setShowDropdown(false);
+  };
+
   if (type === "image") {
     return (
       <div
@@ -222,6 +286,7 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
         }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={handleMouseLeave}
+        onContextMenu={handleContextMenu}
         ref={nodeRef}
       >
         {showControls && !isEditing && (
@@ -288,7 +353,7 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
         )}
 
         {isEditing && (
-          <div className="absolute -top-12 left-0 right-0 z-10 bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 shadow-lg">
+          <div className="absolute -top-12 left-0 right-0 z-10 bg-[#161616] rounded-lg px-3 py-2 shadow-lg">
             <div className="space-y-2">
               <Input
                 ref={inputRef}
@@ -321,6 +386,75 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
                   Cancel
                 </Button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {showDropdown && (
+          <div
+            ref={dropdownRef}
+            className="absolute z-20 bg-[#161616] rounded-lg shadow-lg border border-gray-700"
+            style={{
+              top: dropdownPosition.y,
+              left: dropdownPosition.x,
+              minWidth: "200px",
+            }}
+          >
+            <div className="py-1">
+              <button
+                onClick={handleCreateStyle}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Create a Style
+              </button>
+              <button
+                onClick={handleCopy}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Copy <span className="text-xs text-gray-500">⌘C</span>
+              </button>
+              <button
+                onClick={handlePaste}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Paste <span className="text-xs text-gray-500">⌘V</span>
+              </button>
+              <button
+                onClick={handleDuplicate}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Duplicate <span className="text-xs text-gray-500">⌘D</span>
+              </button>
+              <button
+                onClick={handleDownload}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Download <span className="text-xs text-gray-500">⌘↓</span>
+              </button>
+              <button
+                onClick={handleRename}
+                className = "w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Rename <span className="text-xs text-gray-500">⌘E</span>
+              </button>
+              <button
+                onClick={handleDelete}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Delete <span className="text-xs text-gray-500">⌫, del</span>
+              </button>
+              <button
+                onClick={handleCopyToClipboard}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Copy to clipboard
+              </button>
+              <button
+                onClick={handleSetAsThumbnail}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Set as Thumbnail
+              </button>
             </div>
           </div>
         )}
@@ -426,6 +560,7 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
         }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={handleMouseLeave}
+        onContextMenu={handleContextMenu}
         ref={nodeRef}
       >
         {showControls && !isEditing && (
@@ -525,6 +660,75 @@ export function CustomNode({ data, type, id, position }: NodeProps) {
                   Cancel
                 </Button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {showDropdown && (
+          <div
+            ref={dropdownRef}
+            className="absolute z-20 bg-[#161616] rounded-lg shadow-lg border border-gray-700"
+            style={{
+              top: dropdownPosition.y,
+              left: dropdownPosition.x,
+              minWidth: "200px",
+            }}
+          >
+            <div className="py-1">
+              <button
+                onClick={handleCreateStyle}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Create a Style
+              </button>
+              <button
+                onClick={handleCopy}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Copy <span className="text-xs text-gray-500">⌘C</span>
+              </button>
+              <button
+                onClick={handlePaste}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Paste <span className="text-xs text-gray-500">⌘V</span>
+              </button>
+              <button
+                onClick={handleDuplicate}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Duplicate <span className="text-xs text-gray-500">⌘D</span>
+              </button>
+              <button
+                onClick={handleDownload}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Download <span className="text-xs text-gray-500">⌘↓</span>
+              </button>
+              <button
+                onClick={handleRename}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Rename <span className="text-xs text-gray-500">⌘E</span>
+              </button>
+              <button
+                onClick={handleDelete}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Delete <span className="text-xs text-gray-500">⌫, del</span>
+              </button>
+              <button
+                onClick={handleCopyToClipboard}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Copy to clipboard
+              </button>
+              <button
+                onClick={handleSetAsThumbnail}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#262626] hover:rounded-xl hover:text-white flex justify-between items-center"
+              >
+                Set as Thumbnail
+              </button>
             </div>
           </div>
         )}
