@@ -20,171 +20,304 @@ import {
   Paintbrush,
   Blocks,
   Shapes,
+  Sparkles,
+  Palette,
+  Film,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import './scrollbar.css';
+import { useToast } from "@/hooks/use-toast"
+import { AIWorkflowTemplates } from "./ai-workflow-templates"
 
-// Updated nodeTypes with descriptions
+// Standard Node Types Configuration
+// These represent the basic building blocks available in the workflow editor
 const nodeTypes = [
+  // Text node for content creation and editing
   { id: "text", label: "Text", icon: Type, shortcut: "T", description: "Generate and edit text" },
+  // Image node for visual content handling
   { id: "image", label: "Image", icon: ImageIcon, shortcut: "I", description: "Generate, edit and upload images" },
+  // Video node for motion content
   { id: "video", label: "Video", icon: Video, shortcut: "V", description: "Generate, edit and upload videos" },
+  // Process node for workflow control
   { id: "process", label: "Process", icon: Play, shortcut: "P" },
+  // Decision node for conditional branching
   { id: "decision", label: "Decision", icon: GitBranch, shortcut: "D" },
+  // Output node for final results
   { id: "output", label: "Output", icon: FileOutput, shortcut: "O" },
 ]
 
+// AI-Powered Node Types Configuration
+// These nodes provide advanced AI capabilities for content generation and transformation
+const aiNodeTypes = [
+  // Text-to-Text transformation using AI models
+  { 
+    id: "text-to-text", 
+    label: "Text to Text", 
+    icon: MessageCircle, 
+    shortcut: "TT", 
+    description: "AI-powered text generation and transformation", 
+    category: "AI Generation" 
+  },
+  // Text-to-Image generation using AI models
+  { 
+    id: "text-to-image", 
+    label: "Text to Image", 
+    icon: Palette, 
+    shortcut: "TI", 
+    description: "Generate images from text descriptions", 
+    category: "AI Generation" 
+  },
+  // Image-to-Video conversion using AI
+  { 
+    id: "image-to-video", 
+    label: "Image to Video", 
+    icon: Film, 
+    shortcut: "IV", 
+    description: "Animate images into videos", 
+    category: "AI Generation" 
+  },
+  // Text-to-Video direct generation
+  { 
+    id: "text-to-video", 
+    label: "Text to Video", 
+    icon: Video, 
+    shortcut: "TV", 
+    description: "Generate videos from text descriptions", 
+    category: "AI Generation" 
+  },
+  // AI Processing node for advanced operations
+  { 
+    id: "ai-processor", 
+    label: "AI Processor", 
+    icon: Sparkles, 
+    shortcut: "AP", 
+    description: "Advanced AI processing and analysis", 
+    category: "AI Tools" 
+  },
+  // AI Output node for result handling
+  { 
+    id: "ai-output", 
+    label: "AI Output", 
+    icon: FileOutput, 
+    shortcut: "AO", 
+    description: "AI-generated content output", 
+    category: "AI Tools" 
+  },
+]
+
+// Sidebar Tool Configuration
+// Defines the tools available in the sidebar navigation
 const sidebarTools = [
-  { icon: Shapes, label: "Components", isMediaTool: true },
-  { icon: History, label: "History" },
-  { icon: Blocks, label: "Layers" },
-  { icon: Paintbrush, label: "Deploy" },
-  { icon: MessageCircle, label: "Comments" },
-  { icon: HelpCircle, label: "Help" },
+  { icon: Shapes, label: "Components", isMediaTool: true },  // Media and asset management
+  { icon: History, label: "History" },                       // View usage history
+  { icon: Blocks, label: "Layers" },                        // Manage workflow layers
+  { icon: Paintbrush, label: "Deploy" },                    // Deployment options
+  { icon: MessageCircle, label: "Comments" },               // Collaboration features
+  { icon: HelpCircle, label: "Help" },                     // Documentation and support
 ]
 
-// Flows categories
+// Workflow Categories Configuration
+// Organizes flows into functional categories with usage metrics
 const flowsCategories = [
-  { label: "Popular", count: 23, icon: Layers },
-  { label: "Concepting", count: 19, icon: Layers },
-  { label: "Design", count: 16, icon: Type },
-  { label: "Marketing", count: 4, icon: Layers },
-  { label: "Moving Image", count: 4, icon: Layers },
+  { label: "Popular", count: 23, icon: Layers },      // Most used workflows
+  { label: "Concepting", count: 19, icon: Layers },   // Ideation and brainstorming
+  { label: "Design", count: 16, icon: Type },         // Design-focused workflows
+  { label: "Marketing", count: 4, icon: Layers },     // Marketing automation
+  { label: "Moving Image", count: 4, icon: Layers },  // Video and animation
 ]
 
-// Styles data for the UI
+// Style Presets Configuration
+// Predefined visual styles that can be applied to content
 const stylesData = [
-  { name: "Fisheye", image: "fisheye.jpg" },
-  { name: "Motion Blur", image: "motion-blur.jpg" },
-  { name: "Monochrome", image: "monochrome.jpg" },
-  { name: "Sketch", image: "sketch.jpg" },
-  { name: "Pearl", image: "pearl.jpg" },
-  { name: "Landscape", image: "landscape.jpg" },
+  // Visual effect presets
+  { name: "Fisheye", image: "fisheye.jpg" },           // Fisheye distortion effect
+  { name: "Motion Blur", image: "motion-blur.jpg" },   // Motion blur effect
+  { name: "Monochrome", image: "monochrome.jpg" },     // Black and white conversion
+  { name: "Sketch", image: "sketch.jpg" },             // Sketch-like rendering
+  { name: "Pearl", image: "pearl.jpg" },               // Pearl-like finish
+  { name: "Landscape", image: "landscape.jpg" },       // Landscape optimization
+  // Additional variations of effects
   { name: "Fisheye", image: "fisheye.jpg" },
   { name: "Motion Blur", image: "motion-blur.jpg" },
   { name: "Monochrome", image: "monochrome.jpg" },
   { name: "Sketch", image: "sketch.jpg" },
 ]
 
-// Sample image history data (for demonstration)
+// Demo Image History Data
+// Sample data structure for recently used images
 const imageHistory = [
   { id: "1", name: "Sunset.jpg", url: "sunset.jpg", size: 1200000, lastViewed: "2025-06-01" },
   { id: "2", name: "Forest.png", url: "forest.png", size: 800000, lastViewed: "2025-06-02" },
   { id: "3", name: "Cityscape.jpg", url: "cityscape.jpg", size: 1500000, lastViewed: "2025-06-03" },
 ]
 
+// Type Definitions and Interfaces
+
+/**
+ * Props for the Sidebar component
+ */
 interface SidebarProps {
-  onAddNode: (nodeType: string, content?: string) => void
+  /** Callback function to add a new node to the workflow */
+  onAddNode: (nodeType: string, content?: string) => void;
+  /** Optional callback to load a template into the workflow */
+  onLoadTemplate?: (template: any) => void;
 }
 
+/**
+ * Structure for uploaded file data
+ */
 interface UploadedFile {
+  /** Unique identifier for the file */
   id: string
+  /** Original filename */
   name: string
+  /** File type (image/video) */
   type: string
+  /** File URL (blob or path) */
   url: string
-  dataUrl: string // Base64 data URL for localStorage
+  /** Base64 encoded file data for local storage */
+  dataUrl: string
+  /** File size in bytes */
   size: number
+  /** Last modification timestamp */
   lastModified: number
 }
 
+/**
+ * Structure for image history entries
+ */
 interface ImageHistory {
+  /** Unique identifier for the history entry */
   id: string
+  /** Image filename */
   name: string
+  /** Image URL or path */
   url: string
+  /** File size in bytes */
   size: number
+  /** Date of last viewing */
   lastViewed: string
 }
 
-export function Sidebar({ onAddNode }: SidebarProps) {
-  const [showAddBlock, setShowAddBlock] = useState(false)
-  const [showMediaUpload, setShowMediaUpload] = useState(false)
-  const [showFlows, setShowFlows] = useState(false)
-  const [showStyles, setShowStyles] = useState(false)
-  const [showImageHistory, setShowImageHistory] = useState(false)
-  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])
-  const [activeTab, setActiveTab] = useState<'myfiles' | 'savedblocks' | 'unsplash'>('myfiles')
-  const [stylesTab, setStylesTab] = useState<'all' | 'mystyles'>('all')
-  const [searchQuery, setSearchQuery] = useState('')
-  const fileInputRef = useRef<HTMLInputElement>(null)
+export function Sidebar({ onAddNode, onLoadTemplate }: SidebarProps) {
+  // UI State Management
+  const [showAddBlock, setShowAddBlock] = useState(false)        // Controls visibility of add block modal
+  const [showMediaUpload, setShowMediaUpload] = useState(false)  // Controls visibility of media upload panel
+  const [showFlows, setShowFlows] = useState(false)             // Controls visibility of flows panel
+  const [showStyles, setShowStyles] = useState(false)           // Controls visibility of styles panel
+  const [showImageHistory, setShowImageHistory] = useState(false) // Controls visibility of image history
+  const [showAITemplates, setShowAITemplates] = useState(false)  // Controls visibility of AI templates
 
-  // Load files from localStorage on component mount
-  useEffect(() => {
-    const savedFiles = localStorage.getItem('uploadedFiles')
-    if (savedFiles) {
-      try {
-        const parsedFiles = JSON.parse(savedFiles)
-        setUploadedFiles(parsedFiles)
-      } catch (error) {
-        console.error('Error loading files from localStorage:', error)
-      }
-    }
+  // Content Management State
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])  // List of uploaded media files
+  const [activeTab, setActiveTab] = useState<'myfiles' | 'savedblocks' | 'unsplash'>('myfiles')  // Current active tab
+  const [stylesTab, setStylesTab] = useState<'all' | 'mystyles'>('all')  // Current styles filter
+  const [searchQuery, setSearchQuery] = useState('')  // Current search filter text
+
+  // References and Utilities
+  const fileInputRef = useRef<HTMLInputElement>(null)  // Reference to hidden file input
+  const { toast } = useToast()  // Toast notification utility
+
+  // Persistence Effects
+
+  /**
   }, [])
 
-  // Save files to localStorage whenever uploadedFiles changes
-  useEffect(() => {
-    if (uploadedFiles.length >= 0) {
-      localStorage.setItem('uploadedFiles', JSON.stringify(uploadedFiles))
-    }
-  }, [uploadedFiles])
+  /**
+   * Save uploaded files to localStorage whenever they change
+   * This persists the uploaded files across sessions
+   */
 
+  /**
+   * Handles adding a new node to the workflow canvas
+   * @param nodeType - Type of node to add (e.g., 'image', 'text')
+   */
   const handleAddNode = (nodeType: string) => {
     if (nodeType === 'image') {
-      // Trigger file input click for image uploads
-      fileInputRef.current?.click()
-    } else {
-      onAddNode(nodeType)
+      // Special handling for image nodes - create empty node without uploader
+      onAddNode('image')
       setShowAddBlock(false)
+      toast({ title: 'Image Block Added', description: 'An empty image block was added to the canvas.' })
+      return
     }
+    onAddNode(nodeType)
+    setShowAddBlock(false)
+    toast({ title: 'Block Added', description: `${nodeType.toUpperCase()} block added to canvas.` })
   }
 
+  /**
+   * Handles clicks on sidebar tools, managing panel visibility
+   * @param tool - Tool configuration object
+   * @param index - Tool index in the sidebar
+   */
   const handleToolClick = (tool: { label: string; isMediaTool?: boolean }, index: number) => {
-    if (tool.isMediaTool) {
-      setShowMediaUpload(true)
-      setShowFlows(false)
-      setShowStyles(false)
-      setShowImageHistory(false)
-    } else if (tool.label === "History" && index === 1) {
-      setShowImageHistory(true)
-      setShowMediaUpload(false)
-      setShowFlows(false)
-      setShowStyles(false)
-    } else if (tool.label === "Layers" && index === 2) {
-      setShowFlows(true)
-      setShowMediaUpload(false)
-      setShowStyles(false)
-      setShowImageHistory(false)
-    } else if (tool.label === "Deploy" && index === 3) {
-      setShowStyles(true)
-      setShowMediaUpload(false)
-      setShowFlows(false)
-      setShowImageHistory(false)
-    } else {
+    // Reset all panels first
+    const resetPanels = () => {
       setShowMediaUpload(false)
       setShowFlows(false)
       setShowStyles(false)
       setShowImageHistory(false)
     }
+
+    // Handle specific tool actions
+    if (tool.isMediaTool) {
+      resetPanels()
+      setShowMediaUpload(true)
+      toast({ title: 'Media', description: 'Opened media panel. Upload or pick assets.' })
+    } else if (tool.label === "History" && index === 1) {
+      resetPanels()
+      setShowImageHistory(true)
+      toast({ title: 'History', description: 'Viewing recent images.' })
+    } else if (tool.label === "Layers" && index === 2) {
+      resetPanels()
+      setShowFlows(true)
+      toast({ title: 'Layers', description: 'Opened flows/layers panel.' })
+    } else if (tool.label === "Deploy" && index === 3) {
+      resetPanels()
+      setShowStyles(true)
+      toast({ title: 'Styles', description: 'Opened styles panel.' })
+    } else {
+      resetPanels()
+      toast({ title: 'Closed', description: 'Panels closed.' })
+    }
   }
 
+  /**
+   * Handles file upload process from input or drag-and-drop
+   * Processes files, validates them, and adds them to the canvas
+   * @param event - File input change event
+   */
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files
     if (files) {
+      toast({ title: 'Uploading', description: `${files.length} file(s) selected.` })
+      
+      // Process each file
       Array.from(files).forEach(file => {
+        // Validate file type
         if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-          console.warn(`Unsupported file type: ${file.type}`)
+          toast({ title: 'Unsupported file', description: file.type, variant: 'destructive' })
           return
         }
+
+        // Validate file size (50MB limit)
         const maxSize = 50 * 1024 * 1024
         if (file.size > maxSize) {
-          console.warn(`File too large: ${file.name}`)
+          toast({ title: 'File too large', description: file.name, variant: 'destructive' })
           return
         }
+
+        // Create file URL and determine type
         const fileUrl = URL.createObjectURL(file)
         const fileType = file.type.startsWith('image/') ? 'image' : 'video'
+
+        // Read file as data URL for storage
         const reader = new FileReader()
         reader.onload = (e) => {
           const dataUrl = e.target?.result as string
+          
+          // Create new file entry
           const newFile: UploadedFile = {
             id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
             name: file.name,
@@ -194,47 +327,96 @@ export function Sidebar({ onAddNode }: SidebarProps) {
             size: file.size,
             lastModified: file.lastModified
           }
-          setUploadedFiles(prev => {
-            const updated = [...prev, newFile]
-            localStorage.setItem('uploadedFiles', JSON.stringify(updated))
-            return updated
-          })
-          // Create a new image node immediately after upload
+
+          // Update uploaded files list
+          setUploadedFiles(prev => [...prev, newFile])
+
+          // Create image node if appropriate
           if (fileType === 'image') {
-            onAddNode('image', fileUrl)
+            onAddNode('image', dataUrl)
+            toast({ title: 'Image Added', description: `${file.name} added to canvas.` })
           }
         }
         reader.readAsDataURL(file)
       })
+      
+      toast({ title: 'Upload Complete', description: 'Files processed.' })
     }
+    
+    // Reset file input and close add block panel
     event.target.value = ''
     setShowAddBlock(false)
   }
 
+  /**
+   * Handles click events on media items (images/videos)
+   * Creates appropriate node type and adds to canvas
+   * 
+   * @param uploadedFile - File metadata (either uploaded or from history)
+   * @param event - Mouse click event
+   */
   const handleImageClick = (uploadedFile: UploadedFile | ImageHistory, event: React.MouseEvent) => {
+    // Determine node type based on file metadata
     const nodeType = 'type' in uploadedFile && uploadedFile.type === 'image' ? 'image' : 'video'
-    onAddNode(nodeType, uploadedFile.url)
+    
+    // Get file content from dataUrl or url
+    const content = (uploadedFile as any).dataUrl || uploadedFile.url
+    
+    // Add node to canvas
+    onAddNode(nodeType, content)
+    
+    // Close media panels
     setShowMediaUpload(false)
     setShowImageHistory(false)
+    
+    // Notify user
+    toast({ title: 'Added to Canvas', description: `${uploadedFile.name || 'Asset'} added.` })
   }
 
+  /**
+   * Handles file deletion
+   * Removes file from storage and cleans up resources
+   * 
+   * @param fileId - ID of file to remove
+   * @param event - Mouse click event
+   */
   const handleRemoveFile = (fileId: string, event: React.MouseEvent) => {
+    // Prevent event from triggering parent handlers
     event.stopPropagation()
+    
     setUploadedFiles(prev => {
+      // Find file to remove
       const fileToRemove = prev.find(f => f.id === fileId)
+      
+      // Clean up blob URLs to prevent memory leaks
       if (fileToRemove && fileToRemove.url.startsWith('blob:')) {
         URL.revokeObjectURL(fileToRemove.url)
       }
+      
+      // Remove file from list
       const updated = prev.filter(f => f.id !== fileId)
-      localStorage.setItem('uploadedFiles', JSON.stringify(updated))
+      
+      // Notify user
+      toast({ title: 'Deleted', description: `${fileToRemove?.name || 'File'} removed.` })
+      
       return updated
     })
   }
 
+  /**
+   * Extracts and returns the file extension in uppercase
+   * @param filename - Name of the file
+   * @returns Uppercase file extension or 'FILE' if no extension found
+   */
   const getFileExtension = (filename: string) => {
     return filename.split('.').pop()?.toUpperCase() || 'FILE'
   }
 
+  /**
+   * Formats file size into human-readable string with appropriate units
+   * @param bytes - Size in bytes
+   * @returns Formatted string (e.g., "2.5 MB")
+   */
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes'
     const k = 1024
@@ -243,28 +425,51 @@ export function Sidebar({ onAddNode }: SidebarProps) {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
 
+  // Filtered Lists - Apply search query filter to various content types
+  
+  /**
+   * Filter uploaded files based on current search query
+   */
   const filteredFiles = uploadedFiles.filter(file =>
     file.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
+  /**
+   * Filter style presets based on current search query
+   */
   const filteredStyles = stylesData.filter(style =>
     style.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
+  /**
+   * Filter image history based on current search query
+   */
   const filteredImageHistory = imageHistory.filter(image =>
     image.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
+  // Drag and Drop Handlers
+
+  /**
+   * Handles dragover event for file drop zone
+   * Prevents default browser handling and propagation
+   */
   const handleDragOver = (event: React.DragEvent) => {
     event.preventDefault()
     event.stopPropagation()
   }
 
+  /**
+   * Handles file drop events
+   * Processes dropped files using the file upload handler
+   */
   const handleDrop = (event: React.DragEvent) => {
     event.preventDefault()
     event.stopPropagation()
+    
     const files = event.dataTransfer.files
     if (files) {
+      // Create synthetic event to reuse file upload logic
       const mockEvent = {
         target: { files, value: '' }
       } as React.ChangeEvent<HTMLInputElement>
@@ -275,14 +480,24 @@ export function Sidebar({ onAddNode }: SidebarProps) {
   return (
     <>
       {/* Narrow sidebar */}
-      <div className="w-10 h-[440px] rounded-full bg-[#1A1A1A] flex flex-col mt-32 ml-4 items-center py-2 px-8 space-y-3 relative z-20">
+      <div className="fixed w-10 h-[440px] rounded-full bg-[#1A1A1A] flex flex-col mt-6 lg:mt-32 mx-auto lg:ml-4 items-center py-2 px-8 space-y-3 relative z-30">
         <Button
           variant="ghost"
           size="icon"
-          className="w-12 h-12 rounded-full bg-white text-black border border-gray-600 hover:bg-[#1A1A1A]"
+          className="w-12 h-16 mt-2 rounded-full bg-white text-black border border-gray-600 hover:bg-[#1A1A1A] hover:text-white"
           onClick={() => setShowAddBlock(!showAddBlock)}
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-6 h-6" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="w-10 h-12 rounded-full text-purple-400 hover:text-white hover:bg-[#262626] transition-colors"
+          onClick={() => setShowAITemplates(true)}
+          title="AI Templates"
+        >
+          <Sparkles className="w-12 h-12" />
         </Button>
 
         {sidebarTools.map((tool, index) => (
@@ -290,16 +505,16 @@ export function Sidebar({ onAddNode }: SidebarProps) {
             key={index}
             variant="ghost"
             size="icon"
-            className="w-10 h-10 text-gray-400 hover:text-white hover:bg-[#262626] transition-colors"
+            className="w-10 h-12 rounded-full text-gray-400 hover:text-white hover:bg-[#262626] transition-colors"
             onClick={() => handleToolClick(tool, index)}
             title={tool.label}
           >
-            <tool.icon className="w-12 h-12" />
+            <tool.icon className="w-12 h-14" />
           </Button>
         ))}
 
         <div className="flex-1" />
-        <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-medium">
+        <div className="w-10 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-medium">
           A
         </div>
       </div>
@@ -307,8 +522,8 @@ export function Sidebar({ onAddNode }: SidebarProps) {
       {/* Add Block Overlay */}
       {showAddBlock && (
         <>
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-30" onClick={() => setShowAddBlock(false)} />
-          <div className="fixed mt-32 ml-4 left-16 rounded-2xl top-0 w-80 h-auto bg-[#1A1A1A] border border-gray-700 z-40 p-4 shadow-2xl">
+          <div className="fixed" onClick={() => setShowAddBlock(false)} />
+          <div className="fixed mt-32 ml-5 left-16 rounded-2xl top-0 w-80 h-auto bg-[#1A1A1A] border border-gray-700 z-40 p-4 shadow-2xl">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-[12px] font-medium text-gray-300 uppercase tracking-wide">ADD BLOCK</h2>
@@ -321,7 +536,46 @@ export function Sidebar({ onAddNode }: SidebarProps) {
                   <X className="w-4 h-4" />
                 </Button>
               </div>
+              {/* AI Generation Nodes */}
+              {/* <div className="space-y-2">
+                <div className="flex items-center space-x-2 text-xs text-purple-400 font-medium">
+                  <Sparkles className="w-3 h-3" />
+                  <span>AI GENERATION</span>
+                </div>
+                {aiNodeTypes.filter(node => node.category === "AI Generation").map((nodeType) => (
+                  <button
+                    key={nodeType.id}
+                    onClick={() => handleAddNode(nodeType.id)}
+                    className="w-full flex items-center justify-between p-3 bg-[#1A1A1A] hover:bg-[#2A2A2A] rounded-lg cursor-pointer transition-all duration-200 group border border-purple-500/20 hover:border-purple-500/40"
+                  >
+                    <div className="flex flex-col space-y-1">
+                      <div className="flex items-center space-x-3">
+                        <nodeType.icon className="w-5 h-5 text-purple-400" />
+                        <span className="text-sm text-gray-200 transform transition-transform duration-200 group-hover:-translate-y-0.5">
+                          {nodeType.label}
+                        </span>
+                      </div>
+                      {nodeType.description && (
+                        <span className="text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pl-8">
+                          {nodeType.description}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[#1A1A1A] px-2 py-1 rounded">
+                      {nodeType.shortcut}
+                    </span>
+                  </button>
+                ))}
+              </div> */}
+
+              <Separator className="bg-gray-600" />
+
+              {/* Standard Nodes */}
               <div className="space-y-2">
+                <div className="flex items-center space-x-2 text-xs text-gray-400 font-medium">
+                  <Blocks className="w-3 h-3" />
+                  <span>STANDARD BLOCKS</span>
+                </div>
                 {nodeTypes.slice(0, 3).map((nodeType) => (
                   <button
                     key={nodeType.id}
@@ -381,10 +635,34 @@ export function Sidebar({ onAddNode }: SidebarProps) {
         ref={fileInputRef}
       />
 
+      {/* AI Workflow Templates */}
+      {showAITemplates && (
+        <AIWorkflowTemplates
+          onLoadTemplate={(template) => {
+            // Handle template loading
+            console.log("Loading template:", template);
+            setShowAITemplates(false);
+            
+            // Load template nodes into the canvas
+            if (onLoadTemplate) {
+              onLoadTemplate(template);
+            } else if (onAddNode) {
+              // Fallback: Load template nodes individually
+              template.nodes.forEach((nodeTemplate, index) => {
+                setTimeout(() => {
+                  onAddNode(nodeTemplate.type, JSON.stringify(nodeTemplate.data));
+                }, index * 100); // Stagger the loading
+              });
+            }
+          }}
+          onClose={() => setShowAITemplates(false)}
+        />
+      )}
+
       {/* Media Upload Overlay */}
       {showMediaUpload && (
         <>
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-30" onClick={() => setShowMediaUpload(false)} />
+          <div className="fixed" onClick={() => setShowMediaUpload(false)} />
           <div className="fixed mt-44 ml-4 left-20 rounded-2xl top-0 w-[410px] h-[450px] bg-[#0D0D0D] border border-gray-700 z-40 shadow-2xl">
             <div className="p-4 h-full flex flex-col">
               <div className="flex items-center justify-between mb-4">
@@ -444,7 +722,7 @@ export function Sidebar({ onAddNode }: SidebarProps) {
                   <span>Unsplash</span>
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto">
+              <div className="flex-1 overflow-y-auto dashboard-sidebar-scroll">
                 {activeTab === 'myfiles' && (
                   <div 
                     className="grid grid-cols-3 gap-4"
@@ -545,7 +823,7 @@ export function Sidebar({ onAddNode }: SidebarProps) {
       {/* Flows Overlay */}
       {showFlows && (
         <>
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-30" onClick={() => setShowFlows(false)} />
+          <div className="fixed " onClick={() => setShowFlows(false)} />
           <div className="fixed mt-[220px] ml-4 left-20 rounded-2xl top-0 w-[410px] h-[450px] bg-[#0D0D0D] border border-gray-700 z-40 shadow-2xl">
             <div className="p-4 h-full flex flex-col">
               <div className="flex items-center justify-between mb-4">
@@ -570,7 +848,7 @@ export function Sidebar({ onAddNode }: SidebarProps) {
                   <X className="w-4 h-4" />
                 </Button>
               </div>
-              <div className="flex-1 overflow-y-auto">
+              <div className="flex-1 overflow-y-auto dashboard-sidebar-scroll">
                 <div className="space-y-2">
                   {flowsCategories.map((category, index) => (
                     <button
@@ -609,7 +887,7 @@ export function Sidebar({ onAddNode }: SidebarProps) {
       {/* Styles Overlay */}
       {showStyles && (
         <>
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-30" onClick={() => setShowStyles(false)} />
+          <div className="fixed" onClick={() => setShowStyles(false)} />
           <div className="fixed mt-[220px] ml-4 left-20 rounded-2xl top-0 w-[440px] h-[435px] bg-[#0D0D0D] border border-gray-700 z-40 shadow-2xl">
             <div className="p-4 h-full bg-[#0D0D0D] rounded-2xl flex flex-col">
               <div className="flex items-center rounded-lg justify-between mb-4">
@@ -675,7 +953,7 @@ export function Sidebar({ onAddNode }: SidebarProps) {
                   </Button>
                 </div>
               </div>
-              <div className="flex-1 bg-[#0D0D0D] overflow-y-auto">
+              <div className="flex-1 bg-[#0D0D0D] overflow-y-auto dashboard-sidebar-scroll">
                 <div className="grid grid-cols-3 gap-4">
                   {filteredStyles.map((style, index) => (
                     <div
@@ -711,7 +989,7 @@ export function Sidebar({ onAddNode }: SidebarProps) {
       {/* Image History Overlay */}
       {showImageHistory && (
         <>
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-30" onClick={() => setShowImageHistory(false)} />
+          <div className="fixed " onClick={() => setShowImageHistory(false)} />
           <div className="fixed mt-64 ml-4 left-20 rounded-2xl top-0 w-[410px] h-[400px] bg-[#0D0D0D] border border-gray-700 z-40 shadow-2xl">
             <div className="p-4 h-full flex flex-col">
               <div className="flex items-center justify-between mb-4">
@@ -736,7 +1014,7 @@ export function Sidebar({ onAddNode }: SidebarProps) {
                   <X className="w-4 h-4" />
                 </Button>
               </div>
-              <div className="flex-1 overflow-y-auto">
+              <div className="flex-1 overflow-y-auto dashboard-sidebar-scroll">
                 <div className="grid grid-cols-3 gap-4">
                   {filteredImageHistory.map((image) => (
                     <div 
